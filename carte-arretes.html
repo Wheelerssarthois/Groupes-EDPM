@@ -327,6 +327,7 @@ const dataBrute = `
 44|Loire-Atlantique|arretes/loire-atlantique.pdf|Obligatoire en permanence|Obligatoire en permanence|https://www.loire-atlantique.gouv.fr/Publications/Recueil-des-actes-administratifs|
 50|Manche|arretes/manche.pdf|Obligatoire en permanence|Obligatoire en permanence|https://www.manche.gouv.fr/Publications/Recueil-des-actes-administratifs|
 51|Marne|arretes/marne.pdf|Obligatoire en permanence|Obligatoire en permanence|https://www.marne.gouv.fr/Publications/Arretes-prefectoraux|
+54|Meurthe-et-Moselle|arretes/meurthe-et-moselle.pdf|Obligatoire en permanence|Obligatoire en permanence|https://www.meurthe-et-moselle.gouv.fr/raa-recueils-des-actes-administratifs|
 56|Morbihan|arretes/morbihan.pdf|Obligatoire en permanence|Obligatoire en permanence|https://www.morbihan.gouv.fr/Publications/Recueil-des-actes-administratifs|
 57|Moselle|arretes/moselle.pdf|Obligatoire en permanence|Selon code de la route|https://www.moselle.gouv.fr/Publications/Recueil-des-actes-administratifs|
 58|Nièvre|arretes/nievre.pdf|Obligatoire en permanence|Obligatoire en permanence|https://www.nievre.gouv.fr/Publications/Recueil-des-actes-administratifs|
@@ -335,6 +336,7 @@ const dataBrute = `
 62|Pas-de-Calais|arretes/pas-de-calais.pdf|Obligatoire en permanence|Selon code de la route|https://www.pas-de-calais.gouv.fr/Publications/Recueil-des-actes-administratifs|
 63|Puy-de-Dôme|arretes/puy-de-dome.pdf|Obligatoire en permanence|Selon code de la route|https://www.puy-de-dome.gouv.fr/Publications/Recueil-des-actes-administratifs|
 67|Bas-Rhin|arretes/bas-rhin.pdf|Obligatoire en permanence|Obligatoire en permanence|https://www.bas-rhin.gouv.fr/Publications/Publications-officielles/RAA-Recueils-des-actes-administratifs|
+68|Haut-Rhin|arretes/haut-rhin.pdf|Obligatoire en permanence|Obligatoire en permanence|https://www.haut-rhin.gouv.fr/raa-recueils-des-actes-administratifs|
 69|Rhône|arretes/rhone.pdf|Obligatoire en permanence|Obligatoire en permanence|https://www.rhone.gouv.fr/Publications/Recueil-des-actes-administratifs|
 70|Haute-Saône|arretes/haute-saone.pdf|Obligatoire en permanence|Obligatoire en permanence|https://www.haute-saone.gouv.fr/index.php/Publications/RAA|
 71|Saône-et-Loire|arretes/saone-et-loire.pdf|Obligatoire en permanence|Obligatoire en permanence|https://www.saone-et-loire.gouv.fr/Publications/Recueil-des-actes-administratifs|
@@ -601,10 +603,11 @@ Blainville-sur-l'Eau|54|48.555|6.406|arretes_municipal/blainville-sur-l-eaux.pdf
 Bourg-lès-Valence|26|44.965|4.887|arretes_municipal/bourg-les-valence.pdf
 Carcassonne|10|43.211|2.353|arretes_municipal/carcassonne.pdf
 Charleville-Mézières|08|49.773|4.72|arretes_municipal/charleville-mezieres.pdf
-Châteaubriant|44|47.721|-1.376|arretes_municipal/chateaubriant.pdf
 Château-Renault|37|47.591|0.909|arretes_municipal/chateau-renault.pdf
 Château-Thierry|02|49.044|3.406|arretes_municipal/chateau-thierry.pdf
+Colombes|92|48.922|2.254|arretes_municipal/colombes.pdf
 Compiègne|60|49.418|2.826|arretes_municipal/compiegne.pdf
+Corbie|80|49.907|2.512|arretes_municipal/corbie.pdf
 Crépy-en-Valois|60|49.226|2.891|arretes_municipal/crepy-en-valois.pdf
 Cuxac-d'Aude|10|43.244|2.997|arretes_municipal/cuxac-d-aude.pdf
 Émerainville|77|48.816|2.634|arretes_municipal/emerainville.pdf
@@ -670,9 +673,9 @@ const communes = communesBrute.trim().split('\n').map((ligne, i) => {
   return { id: 'c' + i, nom, dept, lat: parseFloat(lat), lng: parseFloat(lng), lien: lien || '' };
 });
 // Date de dernière mise à jour de la liste des communes (à modifier à chaque mise à jour)
-const dateMajCommunes = '11/12/2026';
+const dateMajCommunes = '18/12/2026';
 // Date de dernière mise à jour des arrêtés préfectoraux (à modifier à chaque mise à jour)
-const dateMajArretes = '11/12/2026';
+const dateMajArretes = '18/12/2026';
 const avertissementCommunes = `Liste non exhaustive : une commune absente peut avoir publié une communication officielle ou un arrêté. Vérifiez toujours auprès de la mairie.`;
 document.getElementById('communes-note').textContent =
   `Arrêtés préfectoraux : mise à jour le ${dateMajArretes}. Communications officielles des communes : mise à jour le ${dateMajCommunes}. ${avertissementCommunes}`;
