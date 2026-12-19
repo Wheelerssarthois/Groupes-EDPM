@@ -237,6 +237,17 @@ body { margin: 0; font-family: Arial, sans-serif; }
 }
 @media (min-width: 769px) { #tiroir-handle { display: none; } }
 
+/* Recherche géographique et filtres complémentaires */
+.location-search { display:flex; align-items:center; gap:4px; }
+.location-search input, #facebookTypeFilter {
+  padding:4px 7px; font-size:13px; border:1px solid #ccc; border-radius:4px;
+}
+.location-search button {
+  padding:5px 9px; font-size:12px; background:#8b1e3f; color:#fff;
+  border:0; border-radius:4px; cursor:pointer;
+}
+#locationStatus { width:100%; padding-left:2px; color:#666; font-size:11px; }
+
 /* Filtres pill colorés */
 .filter-pill {
   display: flex;
@@ -268,15 +279,24 @@ body { margin: 0; font-family: Arial, sans-serif; }
     <input
       type="text"
       id="searchInput"
-      placeholder="Nom du groupe…"
+      placeholder="Nom, activité, description…"
+      aria-label="Rechercher une structure EDPM"
       style="padding:4px 8px; width:220px; border:1px solid #ccc; border-radius:4px; font-size:13px;"
     >
     <div id="searchResults"></div>
   </div>
 
+  <label for="locationInput">Commune / département :</label>
+  <div class="location-search">
+    <input id="locationInput" type="search" placeholder="Ex. Le Mans ou Sarthe" aria-label="Commune ou département" style="width:170px;">
+    <button type="button" onclick="rechercherLocalisation()">Filtrer</button>
+    <button type="button" onclick="effacerLocalisation()" style="background:#666;">Effacer</button>
+  </div>
+  <span id="locationStatus" role="status" aria-live="polite"></span>
+
   <label>Type :</label>
   <label class="filter-pill" id="pillGroupe" style="--pill-color:#1565C0;">
-    <input type="checkbox" id="filterGroupe" onchange="updateMap(); togglePill('pillGroupe')"> &#128101; Groupe réseaux sociaux
+    <input type="checkbox" id="filterGroupe" onchange="updateMap(); togglePill('pillGroupe')"> &#128101; Communautés (hors associations)
   </label>
   <label class="filter-pill" id="pillAsso" style="--pill-color:#E65100;">
     <input type="checkbox" id="filterAsso" onchange="updateMap(); togglePill('pillAsso')"> &#127963; Association
@@ -284,6 +304,14 @@ body { margin: 0; font-family: Arial, sans-serif; }
   <label class="filter-pill" id="pillPolo" style="--pill-color:#6A1B9A;">
     <input type="checkbox" id="filterPolo" onchange="updateMap(); togglePill('pillPolo')"> &#127953; Polo Wheel
   </label>
+
+  <label for="facebookTypeFilter">Facebook :</label>
+  <select id="facebookTypeFilter" aria-label="Filtrer par présence Facebook">
+    <option value="">Tous les liens</option>
+    <option value="group">Groupes Facebook</option>
+    <option value="page">Pages Facebook</option>
+    <option value="none">Sans Facebook renseigné</option>
+  </select>
 
   <label>Région :</label>
   <select id="regionFilter" style="padding:4px; font-size:13px; border:1px solid #ccc; border-radius:4px;">
@@ -529,6 +557,24 @@ function isPolo(e) {
   return h.includes("polowheel") || h.includes("polo wheel") || a.includes("polo");
 }
 
+// Nature du lien Facebook : groupe, page ou absence de lien renseigné.
+// La détection repose sur la forme de l'URL, pas sur le statut juridique de la structure.
+function getFacebookType(e) {
+  const url = (e.urlfb || "").trim();
+  if (!url) return "none";
+  try {
+    const path = new URL(url).pathname.toLowerCase();
+    return path.includes("/groups/") ? "group" : "page";
+  } catch (_) {
+    return "page";
+  }
+}
+
+function getFacebookLabel(e) {
+  const type = getFacebookType(e);
+  return type === "group" ? "Groupe Facebook" : type === "page" ? "Page Facebook" : "Facebook non renseigné";
+}
+
 const CAT_STYLE = {
   "groupe": { couleur: "#1565C0", label: "Groupe" },
   "asso":   { couleur: "#E65100", label: "Association" },
@@ -653,12 +699,109 @@ function resetPills() {
   });
 }
 
+// La recherche de commune/département utilise la géométrie administrative
+// fournie par Nominatim/OpenStreetMap. Aucun lieu n'est ajouté aux données.
+let localityGeometry = null;
+let localityBounds = null;
+
+function pointInRing(point, ring) {
+  const x = point[0], y = point[1];
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], yi = ring[i][1];
+    const xj = ring[j][0], yj = ring[j][1];
+    const intersects = ((yi > y) !== (yj > y)) &&
+      (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-12) + xi);
+    if (intersects) inside = !inside;
+  }
+  return inside;
+}
+
+function pointInGeometry(lng, lat, geometry) {
+  if (!geometry) return null;
+  const point = [lng, lat];
+  const inPolygon = polygon => {
+    if (!polygon || !polygon.length || !pointInRing(point, polygon[0])) return false;
+    for (let i = 1; i < polygon.length; i++) {
+      if (pointInRing(point, polygon[i])) return false;
+    }
+    return true;
+  };
+  if (geometry.type === "Polygon") return inPolygon(geometry.coordinates);
+  if (geometry.type === "MultiPolygon") return geometry.coordinates.some(inPolygon);
+  return null;
+}
+
+function estDansLocalisation(e) {
+  if (localityGeometry) {
+    const result = pointInGeometry(e.lng, e.lat, localityGeometry);
+    if (result !== null) return result;
+  }
+  if (localityBounds) {
+    const [south, north, west, east] = localityBounds;
+    return e.lat >= south && e.lat <= north && e.lng >= west && e.lng <= east;
+  }
+  return true;
+}
+
+async function rechercherLocalisation() {
+  const input = document.getElementById("locationInput");
+  const status = document.getElementById("locationStatus");
+  const query = input.value.trim();
+  if (!query) {
+    status.textContent = "Saisis une commune ou un département.";
+    return;
+  }
+  status.textContent = "Recherche du lieu…";
+  try {
+    const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&polygon_geojson=1&limit=5&country=France&q=" + encodeURIComponent(query);
+    const response = await fetch(url, { headers: { "Accept": "application/json" } });
+    if (!response.ok) throw new Error("Service de recherche indisponible");
+    const results = await response.json();
+    if (!results.length) {
+      localityGeometry = null; localityBounds = null;
+      status.textContent = "Aucun lieu trouvé en France pour « " + query + " ».";
+      updateMap();
+      return;
+    }
+    const result = results.find(r => r.geojson && ["administrative", "boundary"].includes(r.class)) || results[0];
+    localityGeometry = result.geojson || null;
+    localityBounds = result.boundingbox ? result.boundingbox.map(Number) : null;
+    if (!localityGeometry && !localityBounds) throw new Error("Aucune limite géographique disponible");
+    status.textContent = "Zone affichée : " + result.display_name;
+    updateMap();
+    const visibles = etablissements.filter(e => Number.isFinite(e.lat) && Number.isFinite(e.lng) && estDansLocalisation(e));
+    if (visibles.length) {
+      const bounds = L.latLngBounds(visibles.map(e => [e.lat, e.lng]));
+      map.fitBounds(bounds.pad(0.18), { maxZoom: 11 });
+    }
+  } catch (error) {
+    status.textContent = "Recherche impossible pour le moment. Réessaie dans quelques instants.";
+    console.error(error);
+  }
+}
+
+function effacerLocalisation() {
+  localityGeometry = null;
+  localityBounds = null;
+  document.getElementById("locationInput").value = "";
+  document.getElementById("locationStatus").textContent = "";
+  updateMap();
+}
+
+document.getElementById("locationInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") rechercherLocalisation();
+});
+
+document.getElementById("facebookTypeFilter").addEventListener("change", updateMap);
+
 function updateMap() {
   markersLayer.clearLayers();
   const filtreGroupe = document.getElementById("filterGroupe").checked;
   const filtreAsso   = document.getElementById("filterAsso").checked;
   const filtrePolo   = document.getElementById("filterPolo").checked;
   const filtreRegion = document.getElementById("regionFilter").value;
+  const filtreFacebook = document.getElementById("facebookTypeFilter").value;
 
   let count = 0;
   for (const e of etablissements) {
@@ -678,12 +821,18 @@ function updateMap() {
       if (reg !== filtreRegion) continue;
     }
 
+    // Filtre groupe/page Facebook
+    if (filtreFacebook && getFacebookType(e) !== filtreFacebook) continue;
+
+    // Filtre géographique commune/département
+    if ((localityGeometry || localityBounds) && !estDansLocalisation(e)) continue;
+
     const marker = buildMarker(e);
     markersLayer.addLayer(marker);
     count++;
   }
 
-  document.getElementById("compteur").textContent = `${count} groupe${count > 1 ? "s" : ""} affiché${count > 1 ? "s" : ""}`;
+  document.getElementById("compteur").textContent = `${count} structure${count > 1 ? "s" : ""} affichée${count > 1 ? "s" : ""}`;
 }
 
 /* =========================
@@ -702,6 +851,7 @@ function afficherInfos(e) {
   html += `<div style="margin-bottom:8px;">
     <span class="badge-activite" style="background:${couleur}20;color:${couleur};border:1px solid ${couleur}80;">${getLabel(e)}</span>
     ${isPolo(e) ? `<span class="badge-activite" style="background:#6A1B9A20;color:#6A1B9A;border:1px solid #6A1B9A80;">🏑 Polo Wheel</span>` : ""}
+    ${e.urlfb && e.urlfb.trim() ? `<span class="badge-activite" style="background:#1565C020;color:#1565C0;border:1px solid #1565C080;">${getFacebookLabel(e)}</span>` : ""}
   </div>`;
 
   // 2. Image pleine largeur sous le badge
@@ -724,7 +874,7 @@ function afficherInfos(e) {
   // 4. Liens simples soulignés
   let htmlLiens = "";
   if (e.urlfb && e.urlfb.trim()) {
-    htmlLiens += `<a href="${e.urlfb.trim()}" target="_blank" class="lien-simple">📘 Page Facebook</a>`;
+    htmlLiens += `<a href="${e.urlfb.trim()}" target="_blank" rel="noopener noreferrer" class="lien-simple">📘 ${getFacebookLabel(e)}</a>`;
   }
   if (e.siteinternet && e.siteinternet.trim()) {
     let url = e.siteinternet.trim();
@@ -765,7 +915,11 @@ searchInput.addEventListener("input", () => {
   if (q.length < 2) { searchResults.style.display = "none"; return; }
 
   const matches = etablissements
-    .filter(e => normalize(e.nom).includes(q))
+    .filter(e => {
+      const searchable = [e.nom, e.activite, e.histoire, getRegion(e.lat, e.lng), getFacebookLabel(e)]
+        .filter(Boolean).join(" ");
+      return normalize(searchable).includes(q);
+    })
     .slice(0, 12);
 
   if (!matches.length) { searchResults.style.display = "none"; return; }
@@ -832,6 +986,11 @@ function toutAfficher() {
   document.getElementById("filterAsso").checked  = false;
   document.getElementById("filterPolo").checked  = false;
   document.getElementById("regionFilter").value  = "";
+  document.getElementById("facebookTypeFilter").value = "";
+  localityGeometry = null;
+  localityBounds = null;
+  document.getElementById("locationInput").value = "";
+  document.getElementById("locationStatus").textContent = "";
   resetPills();
   updateMap();
 }
