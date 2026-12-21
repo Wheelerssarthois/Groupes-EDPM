@@ -315,6 +315,7 @@ const dataBrute = `
 08|Ardennes|arretes/ardennes.pdf|Obligatoire en permanence|Selon code de la route|https://www.ardennes.gouv.fr/raa-recueils-des-actes-administratifs|
 09|Ariège|arretes/ariege.pdf|Obligatoire en permanence|Obligatoire en permanence|https://www.ariege.gouv.fr/Publications/Recueil-des-actes-administratifs|
 10|Aube|arretes/aube.pdf|Obligatoire en permanence|Selon code de la route|https://www.aube.gouv.fr/Publications/Recueil-des-actes-administratifs|
+11|Aude|arretes/aude.pdf|Obligatoire en permanence|Obligatoire la nuit ou visibilité insuffisante|https://www.aude.gouv.fr/Publications/Recueil-des-actes-administratifs|
 14|Calvados|arretes/calvados.pdf|Obligatoire en permanence|Obligatoire en permanence|https://www.calvados.gouv.fr/Publications/Recueil-des-actes-administratifs|
 18|Cher|arretes/cher.pdf|Obligatoire en permanence|Selon code de la route|https://www.cher.gouv.fr/publications/recueil-des-actes-administratifs-raa-arretes-et-circulaires/recueil-des-actes-administratifs|
 21|Côte-d'Or|arretes/cote-d-or.pdf|Obligatoire en permanence|Selon code de la route|https://www.cote-dor.gouv.fr/Publications/Recueils-des-Actes-Administratifs|
@@ -604,10 +605,10 @@ Bourg-lès-Valence|26|44.965|4.887|arretes_municipal/bourg-les-valence.pdf
 Carcassonne|10|43.211|2.353|arretes_municipal/carcassonne.pdf
 Charleville-Mézières|08|49.773|4.72|arretes_municipal/charleville-mezieres.pdf
 Chartres|28|48.443|1.488|arretes_municipal/chartres.pdf
+Châteaubriant|44|47.721|-1.376|arretes_municipal/chateaubriant.pdf
 Châteauneuf-en-Thymerais|28|48.58|1.242|arretes_municipal/chateauneuf-en-thymerais.pdf
 Château-Renault|37|47.591|0.909|arretes_municipal/chateau-renault.pdf
 Château-Thierry|02|49.044|3.406|arretes_municipal/chateau-thierry.pdf
-Châteaubriant|44|47.721|-1.376|arretes_municipal/chateaubriant.pdf
 Colombes|92|48.922|2.254|arretes_municipal/colombes.pdf
 Compiègne|60|49.418|2.826|arretes_municipal/compiegne.pdf
 Corbie|80|49.907|2.512|arretes_municipal/corbie.pdf
@@ -619,8 +620,8 @@ Donzère|26|44.444|4.708|arretes_municipal/donzere.pdf
 Flers|61|48.75|-0.57|arretes_municipal/flers.pdf
 Franconville|95|48.988|2.231|arretes_municipal/franconville.pdf
 Frouard|54|48.76|6.129|arretes_municipal/frouard.pdf
-Givors|69|45.582|4.773|arretes_municipal/givors.pdf
 Givet|06|50.136|4.824|arretes_municipal/givet.pdf
+Givors|69|45.582|4.773|arretes_municipal/givors.pdf
 Grenoble|38|45.189|5.725|arretes_municipal/grenoble.pdf
 Haybes|08|50.01|4.707|arretes_municipal/haybes.pdf
 Houchin|62|50.483|2.592|arretes_municipal/houchin.pdf
@@ -671,6 +672,7 @@ Vandœuvre-lès-Nancy|54|48.66|6.172|arretes_municipal/vandœuvre-les-nancy.pdf
 Vénissieux|69|45.697|4.885|arretes_municipal/venissieux.pdf
 Villeneuve-sur-Lot|47|44.409|0.705|arretes_municipal/villeneuve-sur-lot.pdf
 Villeurbanne|69|45.767|4.88|arretes_municipal/villeurbanne.pdf
+
 `;
 
 const communes = communesBrute.trim().split('\n').map((ligne, i) => {
@@ -678,9 +680,9 @@ const communes = communesBrute.trim().split('\n').map((ligne, i) => {
   return { id: 'c' + i, nom, dept, lat: parseFloat(lat), lng: parseFloat(lng), lien: lien || '' };
 });
 // Date de dernière mise à jour de la liste des communes (à modifier à chaque mise à jour)
-const dateMajCommunes = '18/12/2026';
+const dateMajCommunes = '05/12/2026';
 // Date de dernière mise à jour des arrêtés préfectoraux (à modifier à chaque mise à jour)
-const dateMajArretes = '18/12/2026';
+const dateMajArretes = '05/12/2026';
 const avertissementCommunes = `Liste non exhaustive : une commune absente peut avoir publié une communication officielle ou un arrêté. Vérifiez toujours auprès de la mairie.`;
 document.getElementById('communes-note').textContent =
   `Arrêtés préfectoraux : mise à jour le ${dateMajArretes}. Communications officielles des communes : mise à jour le ${dateMajCommunes}. ${avertissementCommunes}`;
