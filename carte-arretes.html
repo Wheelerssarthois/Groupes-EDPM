@@ -325,8 +325,8 @@ const dataBrute = `
 40|Landes|arretes/landes.pdf|Obligatoire en permanence|Selon code de la route|https://www.landes.gouv.fr/Publications/Recueil-des-actes-administratifs|
 42|Loire|arretes/loire.pdf|Obligatoire en permanence|Selon code de la route|https://www.loire.gouv.fr/Publications/Recueil-des-actes-administratifs|
 43|Haute-Loire|arretes/haute-loire.pdf|Obligatoire en permanence|Obligatoire en permanence|https://www.haute-loire.gouv.fr/Publications/Recueil-des-actes-administratifs|
-45|Loiret|arretes/loiret.pdf|Obligatoire en permanence|Obligatoire en permanence|https://www.loiret.gouv.fr/publications/recueil-des-actes-administratifs/recueil-des-actes-administratifs-departementaux/2026/decembre-2026|
 44|Loire-Atlantique|arretes/loire-atlantique.pdf|Obligatoire en permanence|Obligatoire en permanence|https://www.loire-atlantique.gouv.fr/Publications/Recueil-des-actes-administratifs|
+45|Loiret|arretes/loiret.pdf|Obligatoire en permanence|Obligatoire en permanence|https://www.loiret.gouv.fr/publications/recueil-des-actes-administratifs/recueil-des-actes-administratifs-departementaux/2026/decembre-2026|
 50|Manche|arretes/manche.pdf|Obligatoire en permanence|Obligatoire en permanence|https://www.manche.gouv.fr/Publications/Recueil-des-actes-administratifs|
 51|Marne|arretes/marne.pdf|Obligatoire en permanence|Obligatoire en permanence|https://www.marne.gouv.fr/Publications/Arretes-prefectoraux|
 54|Meurthe-et-Moselle|arretes/meurthe-et-moselle.pdf|Obligatoire en permanence|Obligatoire en permanence|https://www.meurthe-et-moselle.gouv.fr/raa-recueils-des-actes-administratifs|
@@ -681,9 +681,9 @@ const communes = communesBrute.trim().split('\n').map((ligne, i) => {
   return { id: 'c' + i, nom, dept, lat: parseFloat(lat), lng: parseFloat(lng), lien: lien || '' };
 });
 // Date de dernière mise à jour de la liste des communes (à modifier à chaque mise à jour)
-const dateMajCommunes = '05/12/2026';
+const dateMajCommunes = '21/12/2026';
 // Date de dernière mise à jour des arrêtés préfectoraux (à modifier à chaque mise à jour)
-const dateMajArretes = '05/12/2026';
+const dateMajArretes = '21/12/2026';
 const avertissementCommunes = `Liste non exhaustive : une commune absente peut avoir publié une communication officielle ou un arrêté. Vérifiez toujours auprès de la mairie.`;
 document.getElementById('communes-note').textContent =
   `Arrêtés préfectoraux : mise à jour le ${dateMajArretes}. Communications officielles des communes : mise à jour le ${dateMajCommunes}. ${avertissementCommunes}`;
@@ -869,6 +869,7 @@ const textesNationauxBrute = `
 Décret n°2019-1082 du 23 octobre 2019 relatif à la réglementation des EDPM|arretes/national/decret_2019-1082.pdf
 Décret n°2022-31 du 14 janvier 2022, ajoute la notion de cyclomobiles légers|arretes/national/decret_2022-31.pdf
 Arrêté du 15 mars 2024 relatif à la modification de la signalisation routière|arretes/national/arrete_2024-03-15_signalisation.pdf
+Trottinettes électriques et EDPM : la réglementation en vigueur (publié le 1er juillet 2020, mis à jour le 6 février 2026)|https://www.ecologie.gouv.fr/politiques-publiques/trottinettes-electriques-edpm-reglementation-vigueur
 `;
 
 const listeNationaleEl = document.getElementById('national-list');
@@ -877,7 +878,7 @@ textesNationauxBrute.trim().split('\n').forEach(ligne => {
   if (!ligne) return;
   const [nom, lien] = ligne.split('|').map(s => s.trim());
   const li = document.createElement('li');
-  if (lien && lien.toLowerCase().endsWith('.pdf')) {
+  if (lien && (lien.toLowerCase().endsWith('.pdf') || /^https?:\/\//i.test(lien))) {
     li.innerHTML = `<a href="${lien}" target="_blank" rel="noopener">${nom}</a>`;
   } else {
     li.innerHTML = `<span class="texte-missing">${nom} (lien pas encore renseigné)</span>`;
