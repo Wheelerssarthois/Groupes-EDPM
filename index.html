@@ -239,7 +239,7 @@ body { margin: 0; font-family: Arial, sans-serif; }
 
 /* Recherche géographique et filtres complémentaires */
 .location-search { display:flex; align-items:center; gap:4px; }
-.location-search input, #facebookTypeFilter {
+.location-search input {
   padding:4px 7px; font-size:13px; border:1px solid #ccc; border-radius:4px;
 }
 .location-search button {
@@ -270,12 +270,84 @@ body { margin: 0; font-family: Arial, sans-serif; }
   color: white;
 }
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* ===== Habillage convivial (à supprimer pour revenir à l'ancien style) ===== */
+:root{--bleu:#005587;--encre:#17324a;--ciel:#eef7fb;--trait:#cfe2ec;--soleil:#ffc94d}
+body{font-family:Nunito,Arial,sans-serif;color:var(--encre);height:100vh;height:100dvh;display:flex;flex-direction:column}
+input,select,button,#searchResults,.leaflet-container{font-family:inherit!important}
+#topbar{background:var(--ciel);border-bottom:4px solid var(--soleil);padding:10px 14px;gap:8px 10px}
+#accroche{width:100%;font-size:20px;font-weight:800;color:var(--bleu)}
+#topbar label{font-weight:700;color:var(--encre)}
+#topbar input:not([type=checkbox]),#topbar select{font-size:14px!important;padding:7px 12px!important;border:1.5px solid var(--trait)!important;border-radius:999px!important;background:#fff;color:var(--encre)}
+#topbar button{font-size:13px!important;font-weight:700;padding:7px 14px!important;border-radius:999px!important;background:var(--bleu)!important}
+#topbar button[onclick^=effacer],#topbar button[onclick^=toutAfficher]{background:#fff!important;color:var(--bleu)!important;border:1.5px solid var(--bleu)!important}
+#topbar label.filter-pill{color:var(--pill-color);padding:5px 14px}
+#topbar label.filter-pill.active{color:#fff}
+#compteur{font-weight:700;color:var(--bleu)!important;font-size:13px!important}
+#locationStatus:empty{display:none}
+:focus-visible{outline:3px solid var(--bleu);outline-offset:2px}
+#searchResults{left:0!important;top:calc(100% + 4px)!important;min-width:240px;border-radius:14px}
+#container{flex:1;height:auto;min-height:0}
+#sidepanel,#sidepanel-header{background:#fbfdfe}
+#sidepanel{border-left:1px solid var(--trait)}
+#sidepanel-header{padding:12px 16px 2px;border-color:var(--trait)}
+#sidepanel-header h3{text-transform:none;letter-spacing:0;color:#587184;font-weight:600}
+#sidepanel-title{font-size:18px;font-weight:800;color:var(--encre)}
+#sidepanel-content{padding:16px}
+#sidepanel-empty{color:#587184;font-size:14px;line-height:1.55;padding:8px 4px}
+#sidepanel-empty h1{font-size:20px!important;color:var(--bleu);line-height:1.25}
+.info-bloc{border-color:var(--trait);border-radius:14px;padding:12px 14px;font-size:14px}
+.info-bloc-titre{text-transform:none;letter-spacing:0;font-size:14px;font-weight:800}
+.badge-activite{font-size:12px;padding:4px 12px;border-radius:999px;margin-right:4px}
+.panel-image{border-radius:14px}
+.lien-simple{color:var(--bleu);text-decoration:none;font-weight:700;padding:7px 10px;border-radius:10px}
+.lien-simple:hover{background:var(--ciel);color:var(--bleu);text-decoration:underline}
+#reglementation-bloc{border:1px solid #f3d9b8!important;border-radius:16px!important;background:#fff6e9!important}
+#reglementation-bloc>div{color:#a94f0c!important}
+#reglementation-bloc a{background:#b4560f!important;padding:9px 16px!important}
+.leaflet-popup-content-wrapper{border-radius:16px}
+#mention{flex-shrink:0;text-align:center;font-size:12px;padding:6px 10px;background:var(--ciel);color:var(--encre);border-top:1px solid var(--trait)}
+@media (max-width:768px){
+  body{height:auto;min-height:100dvh}
+  #accroche{font-size:17px}
+  #container{flex:1 0 auto}
+  #map{height:70vh!important;min-height:420px}
+  #sidepanel{height:60vh;border-top:3px solid var(--bleu);border-radius:20px 20px 0 0}
+  #mention{margin-bottom:40px}
+}
+#btnFiltres{display:none}
+@media (max-width:768px){
+  #topbar{padding:8px 10px;gap:8px}
+  #topbar>label[class=""],#topbar>label:not([class]){width:100%;margin-bottom:-4px}
+  #topbar>label:first-of-type{display:none}
+  .champ-recherche{flex:1;min-width:0}
+  #searchInput{width:100%!important;box-sizing:border-box}
+  #btnFiltres{display:block}
+  #topbar:not(.ouvert)>*:not(#accroche):not(.champ-recherche):not(#btnFiltres):not(#compteur):not(#locationStatus){display:none}
+  .location-search{width:100%}
+  .location-search input{flex:1;min-width:0}
+  #topbar>select{width:100%}
+  #compteur{width:100%}
+}
+#menuType{position:relative}
+#menuType summary{list-style:none;cursor:pointer;font-size:14px;font-weight:700;background:#fff;border:1.5px solid var(--trait);border-radius:999px;padding:7px 14px}
+#menuType summary::-webkit-details-marker{display:none}
+#menuType summary::after{content:" ▾"}
+#menuType>div{position:absolute;top:calc(100% + 6px);left:0;z-index:3000;display:flex;flex-direction:column;gap:8px;width:max-content;padding:12px;background:#fff;border:1px solid var(--trait);border-radius:16px;box-shadow:0 8px 24px rgba(23,50,74,.18)}
+#menuType:not([open])>div{display:none}
+@media (max-width:768px){
+  #menuType{width:100%}
+  #menuType>div{position:static;width:auto;margin-top:6px}
+}
+</style>
 </head>
 <body>
 
 <div id="topbar">
+  <div id="accroche">Trouve ton groupe près de chez toi 🛴</div>
   <label>Rechercher :</label>
-  <div style="position:relative;">
+  <div class="champ-recherche" style="position:relative;">
     <input
       type="text"
       id="searchInput"
@@ -286,6 +358,8 @@ body { margin: 0; font-family: Arial, sans-serif; }
     <div id="searchResults"></div>
   </div>
 
+  <button type="button" id="btnFiltres" aria-expanded="false" onclick="const o=document.getElementById('topbar').classList.toggle('ouvert');this.setAttribute('aria-expanded',o);this.textContent=o?'Fermer':'Filtres'">Filtres</button>
+
   <label for="locationInput">Commune / département :</label>
   <div class="location-search">
     <input id="locationInput" type="search" placeholder="Ex. Le Mans ou Sarthe" aria-label="Commune ou département" style="width:170px;">
@@ -294,7 +368,9 @@ body { margin: 0; font-family: Arial, sans-serif; }
   </div>
   <span id="locationStatus" role="status" aria-live="polite"></span>
 
-  <label>Type :</label>
+  <details id="menuType">
+  <summary>Type</summary>
+  <div>
   <label class="filter-pill" id="pillGroupe" style="--pill-color:#1565C0;">
     <input type="checkbox" id="filterGroupe" onchange="updateMap(); togglePill('pillGroupe')"> &#128101; Communautés (hors associations)
   </label>
@@ -304,14 +380,8 @@ body { margin: 0; font-family: Arial, sans-serif; }
   <label class="filter-pill" id="pillPolo" style="--pill-color:#6A1B9A;">
     <input type="checkbox" id="filterPolo" onchange="updateMap(); togglePill('pillPolo')"> &#127953; Polo Wheel
   </label>
-
-  <label for="facebookTypeFilter">Facebook :</label>
-  <select id="facebookTypeFilter" aria-label="Filtrer par présence Facebook">
-    <option value="">Tous les liens</option>
-    <option value="group">Groupes Facebook</option>
-    <option value="page">Pages Facebook</option>
-    <option value="none">Sans Facebook renseigné</option>
-  </select>
+  </div>
+  </details>
 
   <label>Région :</label>
   <select id="regionFilter" style="padding:4px; font-size:13px; border:1px solid #ccc; border-radius:4px;">
@@ -390,6 +460,8 @@ body { margin: 0; font-family: Arial, sans-serif; }
     </div>
   </div>
 </div>
+
+<footer id="mention">© Les Wheelers Sarthois 2026 – reproduction de la base interdite sans autorisation</footer>
 
 <div id="imageOverlay" class="image-overlay" onclick="closeImageOverlay()">
   <img id="overlayImage" src="" alt="">
@@ -627,7 +699,7 @@ function createIcon(couleur) {
   return L.divIcon({
     className: "",
     html: `<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="10" cy="10" r="8" fill="#333333" stroke="white" stroke-width="2"/>
+      <circle cx="10" cy="10" r="8" fill="#005587" stroke="white" stroke-width="2"/>
     </svg>`,
     iconSize: [20, 20],
     iconAnchor: [10, 10],
@@ -821,7 +893,6 @@ document.getElementById("locationInput").addEventListener("keydown", event => {
   if (event.key === "Enter") rechercherLocalisation();
 });
 
-document.getElementById("facebookTypeFilter").addEventListener("change", updateMap);
 
 function updateMap() {
   markersLayer.clearLayers();
@@ -829,7 +900,7 @@ function updateMap() {
   const filtreAsso   = document.getElementById("filterAsso").checked;
   const filtrePolo   = document.getElementById("filterPolo").checked;
   const filtreRegion = document.getElementById("regionFilter").value;
-  const filtreFacebook = document.getElementById("facebookTypeFilter").value;
+  const filtreFacebook = "";
 
   let count = 0;
   for (const e of etablissements) {
@@ -1026,7 +1097,6 @@ function toutAfficher() {
   document.getElementById("filterAsso").checked  = false;
   document.getElementById("filterPolo").checked  = false;
   document.getElementById("regionFilter").value  = "";
-  document.getElementById("facebookTypeFilter").value = "";
   localityGeometry = null;
   localityBounds = null;
   document.getElementById("locationInput").value = "";
@@ -1058,6 +1128,24 @@ function closeImageOverlay() {
    Init
    ========================= */
 updateMap();
+</script>
+<script>
+if (window.ResizeObserver) new ResizeObserver(() => window.dispatchEvent(new Event("resize"))).observe(document.getElementById("map"));
+</script>
+<script>
+(() => {
+  const menu = document.getElementById("menuType");
+  const maj = () => {
+    const n = menu.querySelectorAll("input:checked").length;
+    menu.querySelector("summary").textContent = n ? `Type (${n})` : "Type";
+  };
+  menu.addEventListener("change", maj);
+  document.addEventListener("click", e => {
+    if (!menu.contains(e.target)) menu.open = false;
+    setTimeout(maj);
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") menu.open = false; });
+})();
 </script>
 </body>
 </html>
