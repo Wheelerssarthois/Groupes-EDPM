@@ -223,6 +223,16 @@
   .cp .meta-link{ color:#FFC845; font-weight:600; font-size:13px; text-decoration:underline; }
   #side-dept .communes-bloc{ margin-top:0; padding-top:0; border-top:0; margin-bottom:12px; }
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F2A43">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js');
+  });
+}
+</script>
 </head>
 <body>
 <div id="app">
