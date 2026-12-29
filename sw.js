@@ -1,4 +1,3 @@
-
 const VERSION = 'v2';
 const CACHE_NAME = 'carte-edpm-' + VERSION;
 
