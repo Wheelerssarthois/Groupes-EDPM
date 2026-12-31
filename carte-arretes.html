@@ -222,6 +222,11 @@
   .rule-default{ background:#EEF1F4; }
   .cp .meta-link{ color:#FFC845; font-weight:600; font-size:13px; text-decoration:underline; }
   #side-dept .communes-bloc{ margin-top:0; padding-top:0; border-top:0; margin-bottom:12px; }
+  .disclaimer-bloc p{ margin:8px 0 0; }
+  .disclaimer-bloc a{ color:inherit; overflow-wrap:anywhere; }
+  .disclaimer-bloc summary{ cursor:pointer; }
+  .legal-court{ flex-basis:100%; font-size:11.5px; font-weight:400; color:var(--text-dim); }
+  .legal-court a{ color:var(--existe); }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0F2A43">
@@ -269,9 +274,20 @@ if('serviceWorker' in navigator){
           <p><strong>Attention :</strong> cette règle s'applique seulement en l'absence d'arrêté plus restrictif. Un arrêté préfectoral ou municipal peut rendre le casque et/ou gilet obligatoires, y compris en agglomération. Vérifiez toujours l'arrêté du département et celui de la commune.</p>
         </div>
       </div>
-      <div class="disclaimer-bloc">
-        <strong>Attention :</strong> cette carte a un but purement informatif. Elle est tenue à jour de bonne foi à partir des arrêtés publiés, mais peut contenir des erreurs ou des omissions, ou ne pas refléter un arrêté très récent, modifié ou abrogé. Elle n'a aucune valeur juridique et ne remplace pas les textes officiels. Pour toute vérification, consultez l'arrêté en vigueur (PDF ou recueil des actes administratifs de la préfecture) ou votre mairie. Les Wheelers Sarthois déclinent toute responsabilité en cas d'erreur ou d'usage de ces informations.
-      </div>
+      <details class="disclaimer-bloc" id="avertissement">
+        <summary><strong>Avertissement</strong></summary>
+        <p>Cette carte est proposée gratuitement et bénévolement par Les Wheelers Sarthois, à titre purement informatif. Elle ne constitue ni un conseil juridique ni une publication officielle.</p>
+        <p>Les informations sont établies de bonne foi à partir des arrêtés que nous avons pu consulter. Elles sont simplifiées et peuvent être incomplètes, inexactes ou dépassées (arrêté récent, modifié, suspendu, abrogé ou annulé). L’absence d’indication pour un département ou une commune ne signifie pas qu’aucune obligation n’y existe.</p>
+        <p>Seuls les textes officiels en vigueur font foi, y compris en cas de différence avec la carte ou les documents PDF reproduits. Avant tout déplacement, il appartient à chacun de vérifier la réglementation applicable auprès de la préfecture ou de la mairie concernée, et de respecter le Code de la route.</p>
+        <p>Dans les limites permises par la loi, Les Wheelers Sarthois ne peuvent être tenus responsables des conséquences de l’utilisation de cette carte, ni du contenu des sites externes vers lesquels elle renvoie.</p>
+        <p>Une erreur ? Écrivez-nous : <a href="mailto:wheelerssarthois@gmail.com">wheelerssarthois@gmail.com</a></p>
+      </details>
+      <details class="disclaimer-bloc" id="mentions">
+        <summary><strong>Mentions légales</strong></summary>
+        <p><strong>Éditeur :</strong> Les Wheelers Sarthois, site édité à titre non professionnel<br>
+        <strong>Courriel :</strong> wheelerssarthois@gmail.com</p>
+        <p><strong>Hébergeur :</strong> GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis, téléphone : +1 877 448 4820, <a href="https://support.github.com" target="_blank" rel="noopener">support.github.com</a></p>
+      </details>
       <div id="retour-groupes-bloc" style="
         margin-top: 20px;
         padding: 14px;
@@ -306,6 +322,7 @@ if('serviceWorker' in navigator){
     <div class="item"><span class="swatch grey-ok"></span> Aucun arrêté recensé</div>
     <div class="item"><span class="swatch dot"></span> Communes</div>
     <div id="communes-note"></div>
+    <div class="legal-court">Informatif, sans valeur juridique. <a href="#avertissement" onclick="var a=document.getElementById('avertissement');a.open=true;document.getElementById('mentions').open=true;setTimeout(function(){a.scrollIntoView();},0);return false;">Avertissement et mentions légales</a></div>
   </div>
 </div>
 
