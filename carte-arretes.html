@@ -567,8 +567,8 @@ const communes = communesBrute.trim().split('\n').map((ligne, i) => {
   const [nom, dept, lat, lng, lien] = ligne.split('|').map(x => x.trim());
   return { id: 'c' + i, nom, dept, lat: parseFloat(lat), lng: parseFloat(lng), lien: lien || '' };
 });
-const dateMajCommunes = '31/12/2026';
-const dateMajArretes = '31/12/2026';
+const dateMajCommunes = '02/01/2027';
+const dateMajArretes = '02/01/2027';
 const avertissementCommunes = `Liste non exhaustive : une commune absente peut avoir publié une communication officielle ou un arrêté. Vérifiez toujours auprès de la mairie.`;
 document.getElementById('communes-note').textContent =
   `Carte mise à jour le ${dateMajArretes}`;
